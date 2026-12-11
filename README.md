@@ -1,8 +1,12 @@
-# Quizora
+# Quizora 1.0.0
+
+## Apresentação
 
 Aplicação web de perguntas e respostas para aprendizado e entretenimento, iniciada como projeto da Uniube. Interface em português brasileiro, com identidade visual própria, tema escuro e navegação responsiva.
 
-## Versão 0.2.0 — jogo local funcional
+A versão **1.0.0** finaliza o escopo existente. O repositório e o remoto GitHub foram preservados; a entrega é identificada pela tag **`v1.0.0`**.
+
+## Funcionalidades
 
 - **Explorar (`/`)**: seis categorias, três dificuldades e seleção persistente.
 - **Partida (`/partida/`)**: cinco perguntas sem repetição, quatro alternativas, cronômetro de 30 segundos, correção imediata e explicação.
@@ -11,7 +15,7 @@ Aplicação web de perguntas e respostas para aprendizado e entretenimento, inic
 
 O projeto é exclusivamente frontend. Não há backend, APIs, autenticação, banco de dados externo, analytics ou outros serviços externos. Logo, favicon, ilustrações e fontes são locais.
 
-## Banco de perguntas e regras
+### Banco de perguntas e regras
 
 O banco autoral contém **90 perguntas**, distribuídas igualmente entre Conhecimentos gerais, Ciência e natureza, História, Geografia, Tecnologia e Entretenimento. São **15 por categoria e cinco por dificuldade** (Fácil, Médio e Difícil).
 
@@ -26,7 +30,7 @@ Cada partida utiliza as cinco perguntas da categoria e dificuldade escolhidas. A
 - Sair pela navegação mantém a partida em andamento. A opção **Partida** retoma o jogo; **Iniciar partida** começa um novo desafio e substitui a partida em andamento.
 - O cronômetro usa um prazo absoluto. Recarregar a página ou deixar a aba em segundo plano não renova os 30 segundos. Ao retornar depois do prazo, a pergunta atual é registrada como tempo esgotado; o jogo aguarda a leitura do feedback antes de continuar.
 
-### Pontuação
+#### Pontuação
 
 Cada acerto recebe:
 
@@ -36,15 +40,24 @@ Cada acerto recebe:
 
 Erro ou tempo esgotado vale zero e interrompe a sequência. Por exemplo, cinco acertos no Médio, cada um respondido em um segundo, rendem **995 pontos**. A precisão é a proporção de acertos nas cinco perguntas. O tempo de resposta soma os intervalos usados para responder, limitados a 30 segundos por pergunta; não inclui o tempo de leitura do feedback.
 
-### Ranking e histórico
+#### Ranking e histórico
 
 O ranking compara partidas concluídas, sem perfis fictícios. A ordenação usa pontuação decrescente, depois quantidade de acertos, menor tempo de resposta e, por fim, conclusão mais antiga. As dificuldades possuem pontuações base distintas.
 
 O filtro **Esta semana** considera o período desde segunda-feira, à meia-noite, no fuso do navegador. **Todos os tempos** considera todas as partidas retidas. A visualização **Histórico** ordena as partidas da mais recente para a mais antiga. Clique no desafio ou em **Ver resultado** no pódio para consultar uma partida.
 
-## Tecnologias e versões
+### Persistência e recuperação
 
-Nenhuma dependência foi adicionada nesta etapa. O `package-lock.json` registra as versões exatas.
+- Preferências: `quizora:preferences:v1`.
+- Partida ativa, respostas, ordem das alternativas, resultado selecionado e histórico: `quizora:game:v1`.
+- São mantidas as **100 partidas concluídas mais recentes**. Não são armazenados dados pessoais.
+- O estado é versionado. Identificadores, combinações, respostas, índices, horários e estrutura são validados na leitura. Registros inválidos são ignorados sem impedir o jogo; pontuações são sempre calculadas a partir das respostas válidas.
+- Escritas usam o estado mais recente e verificam a identidade da partida e a pergunta para evitar respostas ou conclusões duplicadas em ações atrasadas. Eventos de armazenamento sincronizam mudanças entre abas.
+- Se o LocalStorage estiver bloqueado ou cheio, o jogo continua em memória e exibe um aviso. Nessa situação, recarregar ou fechar a página pode perder os dados da sessão.
+
+## Tecnologias
+
+O `package-lock.json` registra as versões exatas. A finalização da versão 1.0.0 não adiciona dependências.
 
 | Tecnologia                  | Versão            | Uso                              |
 | --------------------------- | ----------------- | -------------------------------- |
@@ -59,9 +72,7 @@ Nenhuma dependência foi adicionada nesta etapa. O `package-lock.json` registra 
 | DM Sans / Space Grotesk     | Fontsource 5.3.1  | Fontes locais                    |
 | Node.js / npm utilizados    | 24.21.0 / 11.19.0 | Execução e testes nativos        |
 
-O ESLint 9 foi mantido para preservar a compatibilidade com os intervalos dos plugins existentes; o npm informa que essa linha está descontinuada.
-
-## Executar
+## Instalação
 
 Requisitos: **Node.js 24** e **npm 10 ou superior**. O arquivo `.nvmrc` indica Node.js 24.
 
@@ -81,7 +92,13 @@ npm start
 
 O build gera `out/`. O comando `start` serve esses arquivos estáticos; não usa `next start`, pois o projeto utiliza `output: "export"`.
 
-## Validar
+## Screenshots
+
+As capturas reais de **Explorar**, **Partida**, **Resultados**, **Ranking** e da versão **mobile** não puderam ser realizadas porque o navegador local permanece desativado.
+
+O registro da limitação está em [docs/screenshots](docs/screenshots/README.md). Nenhuma imagem simulada ou placeholder foi criada.
+
+## Testes e validações
 
 ```bash
 npm test
@@ -94,6 +111,17 @@ npm run build
 Os testes usam `node:test` e os recursos nativos do Node.js 24 para executar TypeScript, sem instalar bibliotecas de teste. Cobrem a integridade e distribuição das 90 perguntas, os sorteios, cronômetro e limites, bloqueio de respostas duplicadas, avanço, pontuação e sequência, conclusão única, recarga, JSON inválido, ranking, filtro semanal e indisponibilidade do LocalStorage. O teste integrado percorre início, respostas, retomada, conclusão, nova partida e consulta ao histórico usando as funções reais de persistência.
 
 Para formatar o código, execute `npm run format`.
+
+Validações executadas para a entrega **1.0.0**, em **10/12/2026**, sobre o código funcional preservado nesta finalização:
+
+| Validação         | Resultado                          |
+| ----------------- | ---------------------------------- |
+| Testes existentes | 10 aprovados, nenhuma falha        |
+| ESLint            | Aprovado, sem avisos               |
+| Typecheck         | Aprovado                           |
+| Build             | Aprovado, todas as rotas estáticas |
+
+Os únicos arquivos alterados na finalização são a documentação e os metadados de versão. Não foram adicionadas funcionalidades ou alterados componentes, estilos, regras de jogo ou dependências.
 
 ## Organização
 
@@ -116,21 +144,13 @@ tests/               # Testes nativos do banco, regras e persistência
 
 As páginas continuam compatíveis com exportação estática. A hidratação recupera o estado local no cliente; acessos diretos a partidas ou resultados sem dados válidos apresentam uma orientação para escolher um desafio.
 
-## Persistência e recuperação
+## Limitações
 
-- Preferências: `quizora:preferences:v1`.
-- Partida ativa, respostas, ordem das alternativas, resultado selecionado e histórico: `quizora:game:v1`.
-- São mantidas as **100 partidas concluídas mais recentes**. Não são armazenados dados pessoais.
-- O estado é versionado. Identificadores, combinações, respostas, índices, horários e estrutura são validados na leitura. Registros inválidos são ignorados sem impedir o jogo; pontuações são sempre calculadas a partir das respostas válidas.
-- Escritas usam o estado mais recente e verificam a identidade da partida e a pergunta para evitar respostas ou conclusões duplicadas em ações atrasadas. Eventos de armazenamento sincronizam mudanças entre abas.
-- Se o LocalStorage estiver bloqueado ou cheio, o jogo continua em memória e exibe um aviso. Nessa situação, recarregar ou fechar a página pode perder os dados da sessão.
+- **Capturas e interação no navegador:** a única consulta ao navegador local retornou “Local browser use is disabled in Work settings”. Não foram produzidos screenshots nem concluída a revisão visual desktop/mobile. Conforme solicitado, não foram feitas tentativas de contornar a indisponibilidade.
+- **Persistência local:** o histórico e as preferências pertencem ao navegador. Limpar seus dados remove o progresso, e não há sincronização entre dispositivos. Se o LocalStorage estiver bloqueado ou cheio, o fallback em memória pode ser perdido ao recarregar ou fechar a página.
+- **Histórico:** são retidas as 100 partidas concluídas mais recentes.
+- **Sorteio:** cada combinação de categoria e dificuldade contém cinco perguntas. Entre partidas da mesma combinação, o conjunto se repete, com perguntas e alternativas reordenadas.
+- **Desenvolvimento no Windows:** em uma etapa anterior, o Watchpack reportou `EINVAL` ao tentar ler `D:\System Volume Information`. Esse aviso não impediu o build. A execução da saída estática com `npm start` evita o observador de arquivos.
+- O ESLint 9 foi mantido para preservar a compatibilidade com os intervalos dos plugins existentes; o npm informa que essa linha está descontinuada.
 
-## Acessibilidade e verificação visual
-
-Idioma `pt-BR`, foco visível, navegação por teclado, menu móvel com fechamento por Esc, feedback textual de resposta e indicação acessível de progresso e tempo. O foco acompanha a pergunta e a explicação. As animações respeitam `prefers-reduced-motion`.
-
-A ferramenta de navegador local permaneceu desativada nesta etapa. A inspeção visual e os testes de interação em navegador não foram concluídos; as validações automatizadas de regras e persistência e a verificação da exportação estática não substituem essa revisão.
-
-No ambiente Windows anterior, o observador Watchpack reportou `EINVAL` ao tentar ler `D:\System Volume Information`, sem impedir o build. A prévia estática com `npm run build` e `npm start` evita o observador; nenhum arquivo ou permissão do sistema foi alterado.
-
-O repositório e o remoto GitHub existentes são preservados. Os commits seguem Conventional Commits.
+A aplicação mantém idioma `pt-BR`, foco visível, navegação por teclado, feedback textual e suporte a `prefers-reduced-motion`. A aprovação das verificações técnicas não substitui a revisão visual pendente.
