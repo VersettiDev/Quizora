@@ -1,4 +1,4 @@
-.demo-badge {
+.local-badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -10,7 +10,7 @@
   font-size: 0.75rem;
   white-space: nowrap;
 }
-.demo-badge > span {
+.local-badge > span {
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -152,7 +152,7 @@
   background: #ffffff08;
   border-color: #697a60;
 }
-.demo-notice {
+.info-notice {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -205,7 +205,7 @@
   line-height: 1.7;
 }
 @media (max-width: 768px) {
-  .demo-badge {
+  .local-badge {
     font-size: 0.75rem;
     padding: 6px 8px;
   }
@@ -225,11 +225,11 @@
   .section-heading h2 {
     font-size: 1.3125rem;
   }
-  .demo-notice {
+  .info-notice {
     font-size: 0.75rem;
     align-items: flex-start;
   }
-  .demo-notice svg {
+  .info-notice svg {
     margin-top: 3px;
   }
 }
@@ -264,7 +264,7 @@
 .button-secondary {
   font-size: 0.875rem;
 }
-.demo-notice {
+.info-notice {
   font-size: 0.875rem;
 }
 .eyebrow {

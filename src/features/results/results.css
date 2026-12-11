@@ -135,7 +135,7 @@
   gap: 12px;
   margin-top: 24px;
 }
-.result-actions a {
+.result-actions :is(a, button) {
   font-size: 0.75rem;
 }
 .result-sidebar {
@@ -251,7 +251,7 @@
   .result-actions {
     flex-direction: column;
   }
-  .result-actions > a {
+  .result-actions > :is(a, button) {
     width: 100%;
   }
   .result-journey {
@@ -319,7 +319,7 @@
     gap: 10px;
     margin-top: 24px;
   }
-  .result-actions > a {
+  .result-actions > :is(a, button) {
     font-size: 0.8125rem;
   }
   .result-journey {
@@ -361,7 +361,7 @@
 .result-insight p {
   font-size: 1rem;
 }
-.result-actions a {
+.result-actions :is(a, button) {
   font-size: 0.875rem;
 }
 @media (max-width: 640px) {

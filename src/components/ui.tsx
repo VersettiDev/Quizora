@@ -49,22 +49,21 @@ export function PageTransition({
   );
 }
 
-export function DemoBadge({ children = "Versão demonstrativa" }: { children?: ReactNode }) {
+export function LocalBadge({ children = "Salvo neste navegador" }: { children?: ReactNode }) {
   return (
-    <span className="demo-badge">
+    <span className="local-badge">
       <span aria-hidden="true" />
       {children}
     </span>
   );
 }
 
-export function DemoNotice({ children }: { children?: ReactNode }) {
+export function InfoNotice({ children }: { children?: ReactNode }) {
   return (
-    <div className="demo-notice">
+    <div className="info-notice">
       <BookOpen size={17} aria-hidden="true" />
       <p>
-        {children ??
-          "Você está explorando uma prévia. Perguntas, pontuações e participantes são demonstrativos."}
+        {children ?? "Seu conhecimento fica neste navegador. Continue descobrindo no seu ritmo."}
       </p>
     </div>
   );

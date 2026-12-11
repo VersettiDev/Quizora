@@ -15,13 +15,15 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { startGame } from "@/lib/game-store";
 import { QuizArtwork } from "@/components/brand";
 import { CategoryIcon, PageHeading, PageTransition } from "@/components/ui";
 import { categories, difficulties } from "@/data/quiz";
 import { useQuizPreferences } from "@/lib/preferences";
 
 export function ExploreScreen() {
+  const router = useRouter();
   const { preferences, updatePreferences } = useQuizPreferences();
   const category = categories.find((item) => item.id === preferences.category)!;
   const difficulty = difficulties.find((item) => item.id === preferences.difficulty)!;
@@ -99,7 +101,6 @@ export function ExploreScreen() {
                 <div className="category-meta">
                   <Layers3 size={12} />
                   <span>{item.count} perguntas</span>
-                  <span className="sample-label">prévia</span>
                 </div>
               </button>
             ))}
@@ -163,7 +164,7 @@ export function ExploreScreen() {
             <div>
               <CircleHelp size={17} />
               <span>Perguntas</span>
-              <strong>10</strong>
+              <strong>5</strong>
             </div>
             <div>
               <Clock3 size={17} />
@@ -176,11 +177,18 @@ export function ExploreScreen() {
               <strong>Aprender!</strong>
             </div>
           </div>
-          <Link href="/partida/" className="button-primary start-button">
+          <button
+            type="button"
+            className="button-primary start-button"
+            onClick={() => {
+              startGame(preferences);
+              router.push("/partida/");
+            }}
+          >
             <Play size={17} fill="currentColor" />
             Iniciar partida
-          </Link>
-          <p className="setup-caption">Explore uma partida demonstrativa</p>
+          </button>
+          <p className="setup-caption">Cinco perguntas. Uma nova descoberta.</p>
           <div className="local-storage-note">
             <ShieldCheck size={15} />
             <span>Preferências salvas neste navegador</span>

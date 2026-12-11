@@ -15,9 +15,37 @@ export interface QuizPreferences {
   difficulty: DifficultyId;
 }
 
-export interface DemoQuestion {
+export interface Question {
+  id: string;
   category: CategoryId;
+  difficulty: DifficultyId;
   prompt: string;
-  detail: string;
-  answers: readonly string[];
+  answers: readonly [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface Answer {
+  questionId: string;
+  selectedIndex: number | null;
+  startedAt: number;
+  answeredAt: number;
+}
+
+export interface GameSession extends QuizPreferences {
+  id: string;
+  createdAt: number;
+  questionIds: string[];
+  optionOrders: number[][];
+  currentIndex: number;
+  questionStartedAt: number;
+  answers: Answer[];
+  completedAt: number | null;
+}
+
+export interface GameData {
+  version: 1;
+  active: GameSession | null;
+  history: GameSession[];
+  resultId: string | null;
 }

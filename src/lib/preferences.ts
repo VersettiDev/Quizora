@@ -24,7 +24,8 @@ function subscribe(onChange: () => void) {
 function getSnapshot() {
   if (memoryOnly) return memorySnapshot;
   try {
-    return window.localStorage.getItem(STORAGE_KEY);
+    memorySnapshot = window.localStorage.getItem(STORAGE_KEY);
+    return memorySnapshot;
   } catch {
     memoryOnly = true;
     return memorySnapshot;

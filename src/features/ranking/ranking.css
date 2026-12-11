@@ -62,6 +62,7 @@
   padding: 22px 15px;
 }
 .podium-place-1 {
+  grid-column: 2;
   border-color: #89ac57;
   background: radial-gradient(ellipse at 50% 0, #b7f76b13, transparent 80%), #1e281b;
   padding-top: 25px;
@@ -280,6 +281,28 @@ tbody tr:hover {
 }
 .ranking-bottom > a {
   font-size: 0.75rem;
+}
+.result-text-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+.result-text-button:hover {
+  color: #b7f76b;
+  text-decoration: underline;
+}
+.history-difficulty {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: #a1aaa4;
+}
+.ranking-empty {
+  padding: 24px;
+  color: #a1aaa4;
+  font-size: 0.875rem;
+  line-height: 1.8;
 }
 @media (max-width: 1250px) {
   .ranking-toolbar .section-heading {

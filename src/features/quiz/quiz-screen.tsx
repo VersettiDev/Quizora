@@ -1,19 +1,77 @@
 "use client";
 
-import { Check, Clock3, Flag, Lightbulb, Maximize2, Play, Sparkles, Trophy, X } from "lucide-react";
+import {
+  Check,
+  Clock3,
+  Flag,
+  Flame,
+  Lightbulb,
+  Maximize2,
+  Sparkles,
+  Trophy,
+  X,
+} from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { CategoryIcon, DemoNotice, PageHeading, PageTransition } from "@/components/ui";
-import { categories, demoQuestions, difficulties } from "@/data/quiz";
-import { useQuizPreferences } from "@/lib/preferences";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { CategoryIcon, PageHeading, PageTransition } from "@/components/ui";
+import { GameEmptyState, GameLoading } from "@/components/game-empty-state";
+import { categories, difficulties } from "@/data/quiz";
+import { questionById } from "@/data/questions";
+import { getStats, secondsRemaining } from "@/lib/game";
+import { nextQuestion, submitAnswer, useGameData } from "@/lib/game-store";
 
 export function QuizScreen() {
-  const { preferences } = useQuizPreferences();
-  const [selected, setSelected] = useState<number | null>(null);
+  const { active, ready } = useGameData();
+  const router = useRouter();
   const [focusMode, setFocusMode] = useState(false);
-  const category = categories.find((item) => item.id === preferences.category)!;
-  const difficulty = difficulties.find((item) => item.id === preferences.difficulty)!;
-  const question = demoQuestions.find((item) => item.category === preferences.category)!;
+  const [now, setNow] = useState(() => Date.now());
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!active || active.answers[active.currentIndex]) return;
+    function tick() {
+      const time = Date.now();
+      setNow(time);
+      if (time >= active!.questionStartedAt + 30_000)
+        submitAnswer(active!.id, active!.currentIndex, null);
+    }
+    const interval = window.setInterval(tick, 200);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [active]);
+
+  const answered = active?.answers[active.currentIndex];
+  useEffect(() => {
+    if (answered) feedbackRef.current?.focus();
+    else if (active) questionRef.current?.focus();
+  }, [active?.id, active?.currentIndex, answered, active]);
+
+  if (!ready) return <GameLoading />;
+  if (!active)
+    return (
+      <GameEmptyState
+        title="Seu próximo desafio está esperando."
+        description="Escolha uma categoria e uma dificuldade para iniciar uma partida com cinco perguntas."
+      />
+    );
+  const category = categories.find((item) => item.id === active.category)!;
+  const difficulty = difficulties.find((item) => item.id === active.difficulty)!;
+  const question = questionById.get(active.questionIds[active.currentIndex])!;
+  const stats = getStats(active);
+  const remaining = secondsRemaining(active, now);
+  const progress = Math.round((active.answers.length / 5) * 100);
+  const isCorrect = answered?.selectedIndex === question.correctIndex;
+  const lastQuestion = active.currentIndex === 4;
+
+  function continueGame() {
+    nextQuestion(active!.id, active!.currentIndex);
+    if (lastQuestion) router.push("/resultados/");
+  }
 
   return (
     <PageTransition className={focusMode ? "quiz-screen focus-mode" : "quiz-screen"}>
@@ -33,10 +91,6 @@ export function QuizScreen() {
           {focusMode ? "Sair do foco" : "Modo foco"}
         </button>
       </div>
-      <DemoNotice>
-        Prévia da experiência: selecione uma alternativa para explorar o visual. O tempo e a
-        pontuação são ilustrativos.
-      </DemoNotice>
       <section className="quiz-panel" aria-labelledby="question-title">
         <div className="quiz-status">
           <span className={`category-tag tone-${category.color}`}>
@@ -50,7 +104,7 @@ export function QuizScreen() {
           <Link
             href="/"
             className="icon-button exit-quiz"
-            aria-label="Voltar à seleção de categorias"
+            aria-label="Sair e manter a partida salva"
           >
             <X size={20} />
           </Link>
@@ -58,72 +112,115 @@ export function QuizScreen() {
         <div className="quiz-metrics">
           <div className="question-progress-label">
             <span>
-              PERGUNTA <strong>03</strong>
-              <span className="muted"> / 10</span>
+              PERGUNTA <strong>{String(active.currentIndex + 1).padStart(2, "0")}</strong>
+              <span className="muted"> / 05</span>
             </span>
-            <span>30% concluído</span>
+            <span>{progress}% concluído</span>
           </div>
           <div
             className="progress-track"
             role="progressbar"
-            aria-label="Progresso demonstrativo da partida"
-            aria-valuenow={30}
+            aria-label="Progresso da partida"
+            aria-valuenow={progress}
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div style={{ width: "30%" }} />
+            <div style={{ width: `${progress}%` }} />
           </div>
           <div className="quiz-score-row">
             <span>
               <Trophy size={17} />
-              <strong>200</strong> pontos
+              <strong>{stats.score}</strong> pontos
             </span>
-            <span className="timer">
+            <span className="streak-label">
+              <Flame size={17} />
+              <strong>{stats.streak}</strong> em sequência
+            </span>
+            <span
+              className={`timer ${remaining <= 5 && !answered ? "timer-warning" : ""}`}
+              role="timer"
+              aria-label={`Tempo restante: ${remaining} segundos`}
+            >
               <Clock3 size={17} />
-              <strong>00:24</strong>
-              <span>prévia</span>
+              <strong>00:{String(remaining).padStart(2, "0")}</strong>
             </span>
           </div>
         </div>
         <div className="question-content">
           <span className="question-overline">VAMOS VER O QUE VOCÊ SABE</span>
-          <h2 id="question-title">{question.prompt}</h2>
-          <p>{question.detail}</p>
+          <h2 id="question-title" ref={questionRef} tabIndex={-1}>
+            {question.prompt}
+          </h2>
+          <p>
+            {answered
+              ? "Cada resposta é uma oportunidade de aprender."
+              : "Escolha uma alternativa antes que o tempo termine."}
+          </p>
         </div>
         <div className="answers-grid" role="group" aria-label="Alternativas da pergunta">
-          {question.answers.map((answer, index) => (
-            <button
-              type="button"
-              key={answer}
-              onClick={() => setSelected(index)}
-              aria-pressed={selected === index}
-              className={`answer-option ${selected === index ? "selected" : ""}`}
-            >
-              <span className="answer-letter">{String.fromCharCode(65 + index)}</span>
-              <span>{answer}</span>
-              <span className="answer-indicator">{selected === index && <Check size={16} />}</span>
-            </button>
-          ))}
+          {active.optionOrders[active.currentIndex].map((answerIndex, displayIndex) => {
+            const selected = answered?.selectedIndex === answerIndex;
+            const correct = Boolean(answered) && answerIndex === question.correctIndex;
+            const wrong = selected && !isCorrect;
+            return (
+              <button
+                type="button"
+                key={answerIndex}
+                disabled={Boolean(answered)}
+                onClick={() => submitAnswer(active.id, active.currentIndex, answerIndex)}
+                aria-pressed={selected}
+                className={`answer-option ${correct ? "answer-correct" : wrong ? "answer-wrong" : ""} ${selected ? "selected" : ""}`}
+              >
+                <span className="answer-letter">{String.fromCharCode(65 + displayIndex)}</span>
+                <span>
+                  {question.answers[answerIndex]}
+                  {correct && <span className="answer-status">Resposta correta</span>}
+                  {wrong && <span className="answer-status">Sua resposta</span>}
+                </span>
+                <span className="answer-indicator">
+                  {correct ? <Check size={16} /> : wrong ? <X size={16} /> : null}
+                </span>
+              </button>
+            );
+          })}
         </div>
+        {answered && (
+          <div
+            ref={feedbackRef}
+            tabIndex={-1}
+            className={`answer-feedback ${isCorrect ? "feedback-correct" : "feedback-wrong"}`}
+            role="status"
+          >
+            <strong>
+              {isCorrect
+                ? "Boa! Você acertou."
+                : answered.selectedIndex === null
+                  ? "O tempo terminou."
+                  : "Essa não era a resposta."}
+            </strong>
+            <p>
+              <b>Resposta correta: {question.answers[question.correctIndex]}.</b>{" "}
+              {question.explanation}
+            </p>
+          </div>
+        )}
         <div className="quiz-bottom">
-          <span aria-live="polite">
-            {selected === null
-              ? "Selecione uma alternativa para visualizar."
-              : `Alternativa ${String.fromCharCode(65 + selected)} selecionada. Sem correção nesta prévia.`}
+          <span>
+            {answered
+              ? "Leia a explicação e continue no seu ritmo."
+              : "A alternativa escolhida será confirmada imediatamente."}
           </span>
-          <Link href="/resultados/" className="button-primary">
-            <Flag size={16} />
-            Ver resultado demonstrativo
-          </Link>
+          {answered && (
+            <button type="button" onClick={continueGame} className="button-primary">
+              <Flag size={16} />
+              {lastQuestion ? "Ver resultado" : "Próxima pergunta"}
+            </button>
+          )}
         </div>
       </section>
       <div className="quiz-tip">
         <Lightbulb size={19} />
         <p>Não saber também é um começo. Cada pergunta abre uma nova porta.</p>
-      </div>
-      <div className="quiz-preview-footer">
-        <Play size={13} />
-        <span>Esta é uma prévia visual da partida. As mecânicas chegam na próxima etapa.</span>
       </div>
     </PageTransition>
   );

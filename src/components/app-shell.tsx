@@ -16,16 +16,18 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand";
-import { DemoBadge } from "@/components/ui";
+import { InfoNotice, LocalBadge } from "@/components/ui";
+import { useGameData } from "@/lib/game-store";
 
 const navigation = [
   { href: "/", label: "Explorar", icon: Compass },
-  { href: "/partida/", label: "Prévia da partida", icon: Gamepad2 },
+  { href: "/partida/", label: "Partida", icon: Gamepad2 },
   { href: "/resultados/", label: "Resultados", icon: BarChart3 },
   { href: "/ranking/", label: "Ranking", icon: Trophy },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { persistent } = useGameData();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -163,14 +165,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             <strong>{current?.label ?? "Explorar"}</strong>
           </div>
           <div className="topbar-right">
-            <DemoBadge />
+            <LocalBadge>{persistent ? "Salvo neste navegador" : "Nesta sessão"}</LocalBadge>
             <span className="topbar-divider" />
             <span className="preview-label">
-              <FlaskConical size={16} aria-hidden="true" /> Primeira descoberta
+              <FlaskConical size={16} aria-hidden="true" /> Sua próxima descoberta
             </span>
           </div>
         </header>
         <main id="conteudo" className="main-content" tabIndex={-1}>
+          {!persistent && (
+            <InfoNotice>
+              O armazenamento está indisponível ou cheio. Você pode jogar, mas o progresso desta
+              sessão pode ser perdido ao fechar ou recarregar a página.
+            </InfoNotice>
+          )}
           {children}
         </main>
         <footer className="app-footer">
