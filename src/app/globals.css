@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "../styles/base.css";
+@import "../styles/shell.css";
+@import "../styles/ui.css";
+@import "../features/explore/explore.css";
+@import "../features/quiz/quiz.css";
+@import "../features/results/results.css";
+@import "../features/ranking/ranking.css";
