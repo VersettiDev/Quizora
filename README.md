@@ -1,118 +1,136 @@
 # Quizora
 
-Aplicação web de perguntas e respostas para aprendizado e entretenimento, iniciada como projeto da Uniube. Uma experiência em português brasileiro, pensada para transformar curiosidade em novas descobertas.
+Aplicação web de perguntas e respostas para aprendizado e entretenimento, iniciada como projeto da Uniube. Interface em português brasileiro, com identidade visual própria, tema escuro e navegação responsiva.
 
-## Etapa atual — estrutura e identidade visual
+## Versão 0.2.0 — jogo local funcional
 
-A versão `0.1.0` estabelece a base técnica e as telas demonstrativas:
+- **Explorar (`/`)**: seis categorias, três dificuldades e seleção persistente.
+- **Partida (`/partida/`)**: cinco perguntas sem repetição, quatro alternativas, cronômetro de 30 segundos, correção imediata e explicação.
+- **Resultados (`/resultados/`)**: pontuação, acertos, precisão, tempo de resposta, melhor sequência, tempos esgotados e opção de jogar novamente.
+- **Ranking e histórico (`/ranking/`)**: classificação das partidas deste navegador, filtro de período e consulta a resultados anteriores.
 
-- **Explorar (`/`)**: seis categorias, três dificuldades e preparação do desafio.
-- **Partida (`/partida/`)**: pergunta de exemplo por categoria, seleção visual de alternativas, progresso, cronômetro e pontuação ilustrativos.
-- **Resultados (`/resultados/`)**: resumo, métricas e sequência de acertos fictícios.
-- **Ranking (`/ranking/`)**: participantes fictícios e filtros demonstrativos por período.
-- Identidade própria com logotipo e favicon em SVG, tema escuro, animações suaves, layout responsivo e navegação por teclado.
+O projeto é exclusivamente frontend. Não há backend, APIs, autenticação, banco de dados externo, analytics ou outros serviços externos. Logo, favicon, ilustrações e fontes são locais.
 
-**As mecânicas de jogo ficam para uma etapa posterior.** Não há correção de respostas, avanço de perguntas, contagem regressiva, cálculo de pontuação, histórico de partidas ou ranking real. Os totais de perguntas nos cartões são exemplos visuais; o conjunto atual contém uma pergunta demonstrativa por categoria.
+## Banco de perguntas e regras
+
+O banco autoral contém **90 perguntas**, distribuídas igualmente entre Conhecimentos gerais, Ciência e natureza, História, Geografia, Tecnologia e Entretenimento. São **15 por categoria e cinco por dificuldade** (Fácil, Médio e Difícil).
+
+Cada partida utiliza as cinco perguntas da categoria e dificuldade escolhidas. A ordem das perguntas e das alternativas é embaralhada novamente a cada partida. Uma pergunta não se repete dentro da mesma partida; entre partidas, o conjunto da mesma combinação é o mesmo, com nova ordem.
+
+- Há apenas uma alternativa correta por pergunta.
+- Selecionar uma alternativa confirma a resposta imediatamente e bloqueia novas respostas.
+- Ao esgotar os 30 segundos, a pergunta conta como erro, sem pontuar, e mostra a explicação.
+- O botão **Próxima pergunta** inicia o prazo da pergunta seguinte. O tempo de leitura do feedback não é descontado desse novo prazo.
+- Na última pergunta, **Ver resultado** conclui e registra a partida uma única vez.
+- **Jogar novamente** usa a mesma categoria e dificuldade, com um novo sorteio.
+- Sair pela navegação mantém a partida em andamento. A opção **Partida** retoma o jogo; **Iniciar partida** começa um novo desafio e substitui a partida em andamento.
+- O cronômetro usa um prazo absoluto. Recarregar a página ou deixar a aba em segundo plano não renova os 30 segundos. Ao retornar depois do prazo, a pergunta atual é registrada como tempo esgotado; o jogo aguarda a leitura do feedback antes de continuar.
+
+### Pontuação
+
+Cada acerto recebe:
+
+1. Pontuação base: **100** no Fácil, **150** no Médio ou **200** no Difícil.
+2. Bônus de tempo: segundos restantes arredondados para cima, de **1 a 30** pontos.
+3. Bônus de sequência: **0, 10, 20, 30 e 40** pontos para o primeiro ao quinto acerto consecutivo.
+
+Erro ou tempo esgotado vale zero e interrompe a sequência. Por exemplo, cinco acertos no Médio, cada um respondido em um segundo, rendem **995 pontos**. A precisão é a proporção de acertos nas cinco perguntas. O tempo de resposta soma os intervalos usados para responder, limitados a 30 segundos por pergunta; não inclui o tempo de leitura do feedback.
+
+### Ranking e histórico
+
+O ranking compara partidas concluídas, sem perfis fictícios. A ordenação usa pontuação decrescente, depois quantidade de acertos, menor tempo de resposta e, por fim, conclusão mais antiga. As dificuldades possuem pontuações base distintas.
+
+O filtro **Esta semana** considera o período desde segunda-feira, à meia-noite, no fuso do navegador. **Todos os tempos** considera todas as partidas retidas. A visualização **Histórico** ordena as partidas da mais recente para a mais antiga. Clique no desafio ou em **Ver resultado** no pódio para consultar uma partida.
 
 ## Tecnologias e versões
 
-Versões instaladas na implementação inicial; as resoluções exatas ficam no `package-lock.json`.
+Nenhuma dependência foi adicionada nesta etapa. O `package-lock.json` registra as versões exatas.
 
-| Tecnologia                  | Versão           | Uso                                 |
-| --------------------------- | ---------------- | ----------------------------------- |
-| Next.js                     | 16.5.1           | App Router e exportação estática    |
-| React / React DOM           | 19.3.1           | Interface e estado local            |
-| TypeScript                  | 5.9.3            | Tipagem estrita                     |
-| Tailwind CSS                | 4.3.5            | Base CSS, tokens e utilitários      |
-| Motion                      | 15.0.2           | Transições de entrada               |
-| Lucide React                | 1.89.0           | Ícones                              |
-| ESLint / eslint-config-next | 9.39.5 / 16.5.1  | Lint e regras de React/Next.js      |
-| Prettier                    | 3.10.2           | Formatação                          |
-| DM Sans / Space Grotesk     | Fontsource 5.3.1 | Fontes hospedadas junto à aplicação |
+| Tecnologia                  | Versão            | Uso                              |
+| --------------------------- | ----------------- | -------------------------------- |
+| Next.js                     | 16.5.1            | App Router e exportação estática |
+| React / React DOM           | 19.3.1            | Interface e estado local         |
+| TypeScript                  | 5.9.3             | Tipagem estrita                  |
+| Tailwind CSS                | 4.3.5             | Base CSS, tokens e utilitários   |
+| Motion                      | 15.0.2            | Transições                       |
+| Lucide React                | 1.89.0            | Ícones                           |
+| ESLint / eslint-config-next | 9.39.5 / 16.5.1   | Validação de código              |
+| Prettier                    | 3.10.2            | Formatação                       |
+| DM Sans / Space Grotesk     | Fontsource 5.3.1  | Fontes locais                    |
+| Node.js / npm utilizados    | 24.21.0 / 11.19.0 | Execução e testes nativos        |
 
-Ambiente utilizado: **Node.js 24.21.0** e **npm 11.19.0**. O arquivo `.nvmrc` indica Node.js 24. O ESLint 9 foi mantido por compatibilidade com os intervalos de dependências dos plugins incluídos no Next.js; o npm informa que essa linha do ESLint já está descontinuada.
+O ESLint 9 foi mantido para preservar a compatibilidade com os intervalos dos plugins existentes; o npm informa que essa linha está descontinuada.
 
-## Executar localmente
+## Executar
 
-Requisitos: Node.js 24 e npm 10 ou superior.
+Requisitos: **Node.js 24** e **npm 10 ou superior**. O arquivo `.nvmrc` indica Node.js 24.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+Abra [http://localhost:3000](http://localhost:3000). Não é necessário configurar `.env`, credenciais ou serviços.
 
-Não é necessário criar `.env`, credenciais ou serviços externos.
-
-## Validar e gerar a versão estática
+Para gerar e servir a versão estática:
 
 ```bash
+npm run build
+npm start
+```
+
+O build gera `out/`. O comando `start` serve esses arquivos estáticos; não usa `next start`, pois o projeto utiliza `output: "export"`.
+
+## Validar
+
+```bash
+npm test
 npm run lint
 npm run typecheck
 npm run format:check
 npm run build
 ```
 
-O build gera a pasta `out/`, contendo HTML, CSS, JavaScript e fontes. Para conferir essa saída localmente:
+Os testes usam `node:test` e os recursos nativos do Node.js 24 para executar TypeScript, sem instalar bibliotecas de teste. Cobrem a integridade e distribuição das 90 perguntas, os sorteios, cronômetro e limites, bloqueio de respostas duplicadas, avanço, pontuação e sequência, conclusão única, recarga, JSON inválido, ranking, filtro semanal e indisponibilidade do LocalStorage. O teste integrado percorre início, respostas, retomada, conclusão, nova partida e consulta ao histórico usando as funções reais de persistência.
 
-```bash
-npm start
-```
-
-O comando serve `out/` como arquivos estáticos. Não utiliza `next start`, pois o projeto está configurado com `output: "export"`. Um servidor estático é suficiente para hospedagem; não há servidor de aplicação.
-
-Para formatar o código:
-
-```bash
-npm run format
-```
+Para formatar o código, execute `npm run format`.
 
 ## Organização
 
 ```text
 public/              # Logotipo reutilizável
 src/
-  app/               # Layout, metadados, favicon e rotas do App Router
-  components/        # Navegação, marca e componentes de interface compartilhados
-  data/              # Categorias, dificuldades, perguntas e resultados demonstrativos
-  features/          # Telas organizadas por funcionalidade
-    explore/
-    quiz/
-    results/
-    ranking/
-  lib/               # Persistência de preferências no navegador
+  app/               # Rotas, layout, metadados e favicon
+  components/        # Navegação, marca e componentes compartilhados
+  data/              # Metadados e banco de 90 perguntas
+  features/          # Telas e estilos por funcionalidade
+  lib/
+    game.ts          # Regras, estatísticas, validação e consultas puras
+    game-store.ts    # Ações e assinatura do estado persistido
+    browser-store.ts # Adaptador LocalStorage com fallback em memória
+    preferences.ts   # Categoria e dificuldade
   styles/            # Base visual, navegação e componentes compartilhados
-  types/             # Contratos TypeScript do domínio
+  types/             # Contratos TypeScript
+tests/               # Testes nativos do banco, regras e persistência
 ```
 
-As páginas do App Router compõem as telas. O estado interativo permanece em componentes cliente; layout e metadados são preparados estaticamente. Estilos compartilhados e regras responsivas ficam separados das telas.
+As páginas continuam compatíveis com exportação estática. A hidratação recupera o estado local no cliente; acessos diretos a partidas ou resultados sem dados válidos apresentam uma orientação para escolher um desafio.
 
-## Persistência e limites
+## Persistência e recuperação
 
-- Categoria e dificuldade são salvas no LocalStorage sob a chave versionada `quizora:preferences:v1`.
-- Os valores são validados antes do uso; dados inválidos retornam às preferências padrão.
-- Alterações são sincronizadas entre abas. Quando o armazenamento estiver indisponível, as seleções continuam funcionando em memória durante a sessão.
-- Não são armazenados dados pessoais, respostas ou pontuações nesta etapa.
-- Não há backend, API, autenticação, cookies de sessão ou banco de dados externo.
-- Fontes e ilustrações são locais; não há integração com analytics nem carregamento de imagens de terceiros.
+- Preferências: `quizora:preferences:v1`.
+- Partida ativa, respostas, ordem das alternativas, resultado selecionado e histórico: `quizora:game:v1`.
+- São mantidas as **100 partidas concluídas mais recentes**. Não são armazenados dados pessoais.
+- O estado é versionado. Identificadores, combinações, respostas, índices, horários e estrutura são validados na leitura. Registros inválidos são ignorados sem impedir o jogo; pontuações são sempre calculadas a partir das respostas válidas.
+- Escritas usam o estado mais recente e verificam a identidade da partida e a pergunta para evitar respostas ou conclusões duplicadas em ações atrasadas. Eventos de armazenamento sincronizam mudanças entre abas.
+- Se o LocalStorage estiver bloqueado ou cheio, o jogo continua em memória e exibe um aviso. Nessa situação, recarregar ou fechar a página pode perder os dados da sessão.
 
-## Acessibilidade
+## Acessibilidade e verificação visual
 
-Idioma `pt-BR`, hierarquia de títulos, regiões de navegação, atalho para o conteúdo, indicação acessível de seleção, foco visível, menu móvel com controle de foco e fechamento por Esc. As animações respeitam `prefers-reduced-motion`.
+Idioma `pt-BR`, foco visível, navegação por teclado, menu móvel com fechamento por Esc, feedback textual de resposta e indicação acessível de progresso e tempo. O foco acompanha a pergunta e a explicação. As animações respeitam `prefers-reduced-motion`.
 
-## Git
+A ferramenta de navegador local permaneceu desativada nesta etapa. A inspeção visual e os testes de interação em navegador não foram concluídos; as validações automatizadas de regras e persistência e a verificação da exportação estática não substituem essa revisão.
 
-O repositório Git e o remoto GitHub preexistentes foram preservados. Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/).
+No ambiente Windows anterior, o observador Watchpack reportou `EINVAL` ao tentar ler `D:\System Volume Information`, sem impedir o build. A prévia estática com `npm run build` e `npm start` evita o observador; nenhum arquivo ou permissão do sistema foi alterado.
 
-A primeira etapa termina na estrutura visual e técnica. A evolução das mecânicas depende de uma nova solicitação.
-
-## Verificação inicial — 10/12/2026
-
-- `lint`, `typecheck`, `format:check` e `build` concluídos com sucesso.
-- Rotas `/`, `/partida/`, `/resultados/` e `/ranking/` verificadas por HTTP na saída estática, junto ao logo, favicon e resposta 404.
-- Os 15 assets locais referenciados pelos documentos HTML foram encontrados na exportação.
-- `npm audit --omit=dev`: nenhuma vulnerabilidade reportada.
-- Corrigidos avisos do ESLint e a configuração de rolagem suave do Next.js.
-- **Limitação do ambiente:** a inspeção visual completa em navegador não foi concluída, pois a ferramenta de navegador local permaneceu desativada. Essa limitação foi mantida conforme orientação do usuário. Responsividade e interações ainda precisam dessa validação visual.
-- **Aviso de desenvolvimento no Windows:** o Watchpack tentou ler `D:\System Volume Information` e reportou `EINVAL`. A configuração explícita da raiz e uma tentativa de polling não eliminaram o aviso. O servidor respondeu às rotas e o build passou. A prévia estática com `npm run build` e `npm start` funciona sem o observador de arquivos; nenhum arquivo ou permissão do sistema foi alterado.
+O repositório e o remoto GitHub existentes são preservados. Os commits seguem Conventional Commits.
