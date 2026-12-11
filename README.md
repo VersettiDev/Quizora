@@ -94,9 +94,23 @@ O build gera `out/`. O comando `start` serve esses arquivos estáticos; não usa
 
 ## Screenshots
 
-As capturas reais de **Explorar**, **Partida**, **Resultados**, **Ranking** e da versão **mobile** não puderam ser realizadas porque o navegador local permanece desativado.
+Capturas reais do Quizora 1.0.0 executado localmente com **Playwright e Chromium**. A partida foi concluída pela interface; os resultados e o ranking foram gerados e persistidos pelo próprio jogo.
 
-O registro da limitação está em [docs/screenshots](docs/screenshots/README.md). Nenhuma imagem simulada ou placeholder foi criada.
+### Desktop · 1920 × 1080
+
+|                                                            Início — escolha do desafio                                                            |                                                  Partida — perguntas, tempo e pontuação                                                  |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: |
+|          [![Início do Quizora em desktop](docs/screenshots/inicio-desktop-1920x1080.png)](docs/screenshots/inicio-desktop-1920x1080.png)          | [![Partida real do Quizora em desktop](docs/screenshots/partida-desktop-1920x1080.png)](docs/screenshots/partida-desktop-1920x1080.png)  |
+|                                                      **Resultados — desempenho da partida**                                                       |                                                 **Ranking — pontuação local registrada**                                                 |
+| [![Resultados reais do Quizora em desktop](docs/screenshots/resultados-desktop-1920x1080.png)](docs/screenshots/resultados-desktop-1920x1080.png) | [![Ranking local do Quizora em desktop](docs/screenshots/ranking-desktop-1920x1080.png)](docs/screenshots/ranking-desktop-1920x1080.png) |
+
+### Mobile · 390 × 844
+
+|                                                                       Início                                                                       |                                                                          Partida                                                                           |                                                                              Resultados                                                                              |                                                                           Ranking                                                                           |
+| :------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [<img src="docs/screenshots/inicio-mobile-390x844.png" alt="Início do Quizora em mobile" width="195">](docs/screenshots/inicio-mobile-390x844.png) | [<img src="docs/screenshots/partida-mobile-390x844.png" alt="Partida real do Quizora em mobile" width="195">](docs/screenshots/partida-mobile-390x844.png) | [<img src="docs/screenshots/resultados-mobile-390x844.png" alt="Resultados reais do Quizora em mobile" width="195">](docs/screenshots/resultados-mobile-390x844.png) | [<img src="docs/screenshots/ranking-mobile-390x844.png" alt="Ranking local do Quizora em mobile" width="195">](docs/screenshots/ranking-mobile-390x844.png) |
+
+Clique nas imagens para abrir os arquivos na resolução original. As capturas mostram a área visível de cada viewport; conteúdos abaixo da dobra continuam acessíveis por rolagem no aplicativo. [Detalhes da captura e catálogo dos arquivos](docs/screenshots/README.md).
 
 ## Testes e validações
 
@@ -146,11 +160,10 @@ As páginas continuam compatíveis com exportação estática. A hidratação re
 
 ## Limitações
 
-- **Capturas e interação no navegador:** a única consulta ao navegador local retornou “Local browser use is disabled in Work settings”. Não foram produzidos screenshots nem concluída a revisão visual desktop/mobile. Conforme solicitado, não foram feitas tentativas de contornar a indisponibilidade.
 - **Persistência local:** o histórico e as preferências pertencem ao navegador. Limpar seus dados remove o progresso, e não há sincronização entre dispositivos. Se o LocalStorage estiver bloqueado ou cheio, o fallback em memória pode ser perdido ao recarregar ou fechar a página.
 - **Histórico:** são retidas as 100 partidas concluídas mais recentes.
 - **Sorteio:** cada combinação de categoria e dificuldade contém cinco perguntas. Entre partidas da mesma combinação, o conjunto se repete, com perguntas e alternativas reordenadas.
 - **Desenvolvimento no Windows:** em uma etapa anterior, o Watchpack reportou `EINVAL` ao tentar ler `D:\System Volume Information`. Esse aviso não impediu o build. A execução da saída estática com `npm start` evita o observador de arquivos.
 - O ESLint 9 foi mantido para preservar a compatibilidade com os intervalos dos plugins existentes; o npm informa que essa linha está descontinuada.
 
-A aplicação mantém idioma `pt-BR`, foco visível, navegação por teclado, feedback textual e suporte a `prefers-reduced-motion`. A aprovação das verificações técnicas não substitui a revisão visual pendente.
+A aplicação mantém idioma `pt-BR`, foco visível, navegação por teclado, feedback textual e suporte a `prefers-reduced-motion`. As quatro telas foram capturadas e inspecionadas em desktop e mobile com Chromium. Essa revisão de captura não constitui uma auditoria completa de acessibilidade ou compatibilidade entre navegadores.
